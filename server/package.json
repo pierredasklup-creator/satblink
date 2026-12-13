@@ -1,0 +1,19 @@
+{
+  "name": "satblink",
+  "version": "0.1.0",
+  "description": "Solana Action (Blink) server that sells Bitcoin inscriptions and runes for SOL",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@solana/web3.js": "^1.98.4",
+    "bech32": "^2.0.0"
+  }
+}

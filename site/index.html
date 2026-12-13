@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Satblink</title>
+<meta name="description" content="Satblink turns any post into a Buy button for Bitcoin inscriptions and runes. Pay with SOL through a Solana Blink, receive the asset in your taproot wallet.">
+<meta name="claude:search" content="Satblink, Solana Blinks, Solana Actions, buy ordinals with SOL, buy runes with SOL, Bitcoin inscriptions, taproot, escrow, referral, BLINK token">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--or:#f7931a;--or2:#ffb547;--ink:#f6f0e8;--mut:#b4aa9d;--bg:#0f0c09;--bg2:#17130f;--bg3:#211b15;--bg4:#2c241c;--line:#382e24;--dark:#160f07;--sol:#7ad8c8;--vio:#b18cff;--blue:#6b94ff;--ok:#4fd18b;--red:#ff6b4a;--disp:"Unbounded",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}img,svg,canvas{max-width:100%}
+code,.mono{font-family:var(--mono);overflow-wrap:anywhere}
+h1,h2,h3{font-family:var(--disp);line-height:1.05;margin:0 0 .5em;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(30px,4.2vw,52px);letter-spacing:-.015em}
+h3{font-size:19px;line-height:1.25}
+p{margin:0 0 1em;max-width:66ch}
+.lede{color:var(--mut);font-size:clamp(16px,1.4vw,18px)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:8px}
+.band{padding-block:clamp(56px,8vw,120px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));position:relative}
+.alt{background:var(--bg2);border-block:1px solid var(--line)}
+.wrap{max-width:1240px;margin-inline:auto;position:relative}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--dark);padding:10px 14px;z-index:99;border-radius:8px}.skip:focus{left:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button,.btn{font:600 16px/1 "IBM Plex Sans",sans-serif;min-height:46px;padding:0 22px;border-radius:999px;border:1.5px solid #ffffff38;background:#ffffff08;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;transition:transform .2s,background .2s,border-color .2s,box-shadow .2s}
+button:hover,.btn:hover{transform:translateY(-2px);border-color:#ffffff70}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.fill{background:var(--or);color:var(--dark);border-color:var(--or);box-shadow:0 10px 30px -10px #f7931a99}
+.fill:hover{background:var(--or2);border-color:var(--or2)}
+.big{min-height:56px;padding:0 30px;font-size:17px}
+input,textarea,select{font:16px/1.4 var(--mono);background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;width:100%;min-height:46px}
+textarea{resize:vertical;font-family:"IBM Plex Sans",sans-serif}
+input:focus,textarea:focus,select:focus{border-color:var(--or);outline:none}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--or);min-height:44px}
+label{display:block;font-weight:600;margin:0 0 6px;font-size:15px}
+.field{margin-bottom:16px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;background:#f7931a22;color:var(--or2);border:1px solid #f7931a55;border-radius:999px;padding:4px 10px;width:max-content;max-width:100%}
+.tag.g{background:#4fd18b1c;color:var(--ok);border-color:#4fd18b55}
+.tag.s{background:#7ad8c81c;color:var(--sol);border-color:#7ad8c855}
+.small{font-size:14px;color:var(--mut)}
+.or{color:var(--or)}.ok{color:var(--ok)}.sol{color:var(--sol)}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:22px}
+.alt .panel{background:var(--bg)}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:34px}
+.sec-head>div{max-width:780px}
+.note{font-size:13.5px;color:var(--mut);margin:12px 0 0}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;border-radius:12px;padding:0 14px}
+.seg button[aria-pressed=true]{background:var(--or);color:var(--dark);border-color:var(--or)}
+.err{color:var(--red);font-size:14px;margin:6px 0 0;min-height:1.4em}
+
+header.nav{position:fixed;inset:0 0 auto;z-index:40;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+header.nav.solid{background:#0f0c09e6;border-color:var(--line);backdrop-filter:blur(10px)}
+header.nav .wrap{display:flex;align-items:center;gap:18px;min-height:72px;padding-inline:max(5vw,16px);max-width:none}
+.logo{display:flex;align-items:center;gap:10px;font:800 20px var(--disp);text-decoration:none;flex:none;letter-spacing:-.02em}
+.logo svg{width:34px;height:34px}
+nav.links{display:flex;gap:2px;flex:1;justify-content:center}
+nav.links a{flex:none;text-decoration:none;font-weight:500;padding:10px 13px;border-radius:999px;color:#e9e0d4}
+nav.links a:hover{background:#ffffff12;color:#fff}
+.pill{font:500 14px var(--mono);display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:999px;background:#ffffff0d;flex:none}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #4fd18b88}70%{box-shadow:0 0 0 8px #4fd18b00}100%{box-shadow:0 0 0 0 #4fd18b00}}
+@media(max-width:1120px){nav.links{display:none}.pill{margin-left:auto}}
+@media(max-width:560px){.pill{display:none}header.nav .wrap{justify-content:space-between}}
+
+/* hero */
+.hero{min-height:min(100svh,980px);display:grid;align-items:center;overflow:hidden;background:radial-gradient(110% 90% at 78% 50%,#33200b 0%,#160f08 46%,#0b0806 100%);padding-top:110px;padding-bottom:48px}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0806f5 0%,#0b0806b8 34%,#0b080600 60%),linear-gradient(0deg,#0f0c09 0%,#0f0c0900 24%);z-index:1;pointer-events:none}
+@media(max-width:860px){.hero::before{background:linear-gradient(180deg,#0b0806e6 0%,#0b0806cc 58%,#0b080680 80%,#0f0c09 100%)}}
+.hero .wrap{z-index:2;width:100%}
+.hero h1{font-size:clamp(40px,5.6vw,84px);letter-spacing:-.03em;font-weight:800;max-width:760px;margin-bottom:22px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--or),var(--or2) 50%,var(--sol));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lede{max-width:560px;font-size:clamp(17px,1.5vw,20px);color:#dcd2c4}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 34px}
+.kpis{display:grid;grid-template-columns:repeat(4,auto);gap:10px 34px;width:max-content;max-width:100%}
+.kpis b{display:block;font:700 clamp(20px,2vw,26px) var(--disp);letter-spacing:-.02em}
+.kpis span{font-size:13.5px;color:var(--mut)}
+@media(max-width:620px){.kpis{grid-template-columns:repeat(2,auto)}}
+.toast{position:absolute;right:max(5vw,16px);bottom:40px;z-index:3;display:flex;gap:12px;align-items:center;background:#17130fd9;border:1px solid var(--line);backdrop-filter:blur(8px);border-radius:16px;padding:12px 16px;font-size:14px;max-width:min(400px,90vw);transition:opacity .4s,transform .4s}
+.toast.out{opacity:0;transform:translateY(10px)}
+.toast .dot{width:34px;height:34px;border-radius:10px;flex:none;background:linear-gradient(135deg,var(--or),#9c4b00);display:grid;place-items:center;font:800 16px var(--disp);color:var(--dark)}
+.toast small{display:block;color:var(--mut);font:12.5px var(--mono)}
+@media(max-width:860px){.toast{display:none}}
+
+/* trailer */
+.tv-wrap{border-radius:26px;overflow:hidden;border:1px solid var(--line);background:#000;position:relative;box-shadow:0 40px 120px -40px #f7931a55}
+#tv{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.tv-ctrl{display:flex;gap:14px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.tv-ctrl input{flex:1;min-width:160px}
+.chapters{display:flex;gap:8px;flex-wrap:wrap}
+.chapters button{min-height:44px;font-size:14px;padding:0 14px}
+.chapters button.on{border-color:var(--or);color:var(--or2)}
+
+/* how */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
+@media(max-width:980px){.steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.steps{grid-template-columns:1fr}}
+.step{position:relative;overflow:hidden}
+.step::before{counter-increment:s;content:"0" counter(s);font:800 46px var(--disp);color:#f7931a2e;position:absolute;right:16px;top:8px}
+.step .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--bg3);margin-bottom:16px}
+.step .ic svg{width:28px;height:28px}
+.step p{color:var(--mut);font-size:15px;margin:0}
+.flow{margin-top:28px;padding:18px}
+.flow{overflow-x:auto}.flow svg{display:block;width:100%;height:auto;min-width:760px}
+.flow .dash{stroke-dasharray:6 8;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-28}}
+
+/* builder */
+.builder{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;align-items:start}
+@media(max-width:980px){.builder{grid-template-columns:1fr}}
+.listings{display:grid;gap:8px}
+.listing{display:flex;gap:12px;align-items:center;text-align:left;border-radius:14px;justify-content:flex-start;padding:10px 12px;min-height:60px;width:100%}
+.listing[aria-pressed=true]{border-color:var(--or);background:#f7931a14}
+.listing .th{width:40px;height:40px;border-radius:10px;flex:none}
+.listing b{display:block;font-size:15px}.listing small{color:var(--mut);font:13px var(--mono)}
+.share{display:flex;gap:8px}
+.share input{font-size:13px}
+.share button{flex:none}
+.breakdown{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
+.breakdown td{padding:7px 0;border-bottom:1px dashed var(--line)}
+.breakdown td:last-child{text-align:right;font-family:var(--mono)}
+.breakdown tr:last-child td{border:0;font-weight:700;color:var(--ink)}
+/* the post mock */
+.post{background:#000;border:1px solid #2f3336;border-radius:20px;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#e7e9ea}
+.post-h{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.av{width:42px;height:42px;border-radius:50%;background:conic-gradient(from 200deg,var(--or),var(--vio),var(--sol),var(--or));flex:none}
+.post-h b{font-size:15px}.post-h span{color:#71767b;font-size:15px}
+.post-t{margin:0 0 12px 52px;font-size:15.5px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:none}
+.post-t a{color:#1d9bf0;text-decoration:none}
+.blink{margin-left:52px;border:1px solid #2f3336;border-radius:16px;overflow:hidden;background:#101214}
+@media(max-width:520px){.post-t,.blink{margin-left:0}}
+.blink-img{aspect-ratio:1/1;max-height:300px;width:100%;display:block;object-fit:cover;background:#1a120a}
+.blink-b{padding:14px}
+.blink-src{font-size:12.5px;color:#71767b;display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.blink-src i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.blink h3{font-family:system-ui,sans-serif;font-size:17px;margin:0 0 4px}
+.blink p{color:#a3a9ae;font-size:14px;margin:0 0 12px}
+.blink input{font-size:14px;background:#000;border-color:#2f3336;margin-bottom:8px;border-radius:10px}
+.blink .buy{width:100%;border-radius:10px;background:var(--or);border-color:var(--or);color:#111;font-family:system-ui,sans-serif}
+.blink .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.blink .row2 button{border-radius:10px;font-size:14px;padding:0 10px}
+.mini{font-size:13px;min-height:44px;padding:0 12px}
+.stepper{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
+.stepper li{display:flex;gap:10px;align-items:center;font-size:14px;color:#71767b;transition:color .3s}
+.stepper li i{width:20px;height:20px;border-radius:50%;border:2px solid #3a3f44;flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;transition:all .3s}
+.stepper li.on{color:#e7e9ea}.stepper li.on i{border-color:var(--or);border-top-color:transparent;animation:spin .8s linear infinite}
+.stepper li.done{color:#e7e9ea}.stepper li.done i{background:var(--ok);border-color:var(--ok);color:#000;animation:none}
+.stepper li.bad{color:var(--red)}.stepper li.bad i{background:var(--red);border-color:var(--red)}
+@keyframes spin{to{transform:rotate(1turn)}}
+.timer{font:600 13px var(--mono);color:var(--or2);float:right}
+.wallet{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#000a;padding:16px}
+.wallet[hidden]{display:none}
+.wallet .card{width:min(380px,100%);background:#1c1c22;border:1px solid #33333d;border-radius:20px;padding:22px;font-family:system-ui,sans-serif;animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.wallet h3{font-family:system-ui,sans-serif;font-size:18px}
+.wallet dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px;margin:14px 0 18px}
+.wallet dt{color:#9a9aa8}.wallet dd{margin:0;text-align:right;font-family:var(--mono);overflow-wrap:anywhere}
+.wallet .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wallet .acts button{border-radius:12px}
+.wallet .approve{background:var(--vio);border-color:var(--vio);color:#111}
+.code{background:#0a0806;border:1px solid var(--line);border-radius:16px;padding:16px;font:13px/1.55 var(--mono);overflow:auto;max-height:380px;white-space:pre;color:#d9cfc2;margin:0}
+.code .k{color:var(--sol)}.code .s{color:var(--or2)}.code .n{color:var(--vio)}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{min-height:44px;font-size:14px;border-radius:12px;padding:0 14px}
+.tabs button[aria-selected=true]{background:var(--bg3);border-color:var(--or)}
+
+/* referrals */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+#net{width:100%;height:auto;display:block;aspect-ratio:4/3}
+.out{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.out div{background:var(--bg3);border-radius:14px;padding:14px}
+.out b{display:block;font:700 22px var(--disp)}
+.out span{font-size:13px;color:var(--mut)}
+.range-row{display:flex;justify-content:space-between;gap:10px}
+.range-row output{font:600 15px var(--mono);color:var(--or2)}
+.board{list-style:none;margin:0;padding:0}
+.board li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px;transition:background .4s}
+.board li.flash{background:#f7931a18}
+.board li b{font-family:var(--mono);font-weight:500}
+
+/* token */
+.utils{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px}
+.util h3{display:flex;gap:10px;align-items:center}
+.util h3 span{font:700 13px var(--mono);color:var(--or2);background:#f7931a1c;border-radius:8px;padding:3px 8px}
+.util p{color:var(--mut);font-size:15px;margin:0}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.tiers div{border:1.5px solid var(--line);border-radius:14px;padding:12px;transition:all .3s}
+.tiers div.on{border-color:var(--or);background:#f7931a14}
+.tiers b{display:block;font:700 18px var(--disp)}
+.tiers span{font-size:13px;color:var(--mut)}
+@media(max-width:480px){.tiers{grid-template-columns:1fr}}
+.split{display:flex;height:16px;border-radius:999px;overflow:hidden;margin:10px 0}
+.split i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--mut)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px}
+
+/* trust */
+.trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.trust .panel p{color:var(--mut);font-size:15px;margin:0}
+.status{display:grid;gap:8px;margin-top:8px}
+.status div{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;font-size:15px}
+.status i{font-style:normal;font:600 12px var(--mono);padding:3px 8px;border-radius:7px;width:max-content}
+.st-ok{background:#4fd18b22;color:var(--ok)}.st-mock{background:#f7931a22;color:var(--or2)}.st-todo{background:#ffffff12;color:var(--mut)}
+.road{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+@media(max-width:1000px){.road{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.road{grid-template-columns:1fr}}
+.road .panel{padding:18px}
+.road ul{margin:8px 0 0;padding-left:18px;color:var(--mut);font-size:14.5px}
+.road .now{border-color:var(--or)}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:18px 0;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px;min-height:44px}
+summary::after{content:"+";font:600 22px var(--mono);color:var(--or)}
+details[open] summary::after{content:"–"}
+details p{color:var(--mut)}
+.faq details{max-width:900px}
+footer{padding:48px max(5vw,16px) 60px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+footer ol{padding-left:20px;columns:2;column-gap:40px}
+@media(max-width:700px){footer ol{columns:1}}
+footer li{margin-bottom:6px;break-inside:avoid}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav"><div class="wrap">
+  <a class="logo" href="#top" aria-label="Satblink home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="11" width="20" height="18" rx="9" fill="none" stroke="#f7931a" stroke-width="4"/><rect x="17" y="11" width="20" height="18" rx="9" fill="none" stroke="#7ad8c8" stroke-width="4"/><circle cx="20" cy="20" r="3" fill="#fff"/></svg>Satblink</a>
+  <nav class="links" aria-label="Sections"><a href="#film">Film</a><a href="#how">How it works</a><a href="#try">Try a Blink</a><a href="#refer">Referrals</a><a href="#token">$BLINK</a><a href="#trust">Custody</a><a href="#faq">FAQ</a></nav>
+  <span class="pill"><i></i>Demo · no real funds</span>
+</div></header>
+
+<main id="main">
+<section class="hero band" id="top" aria-labelledby="h1">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <span class="tag s">Solana Blinks × Ordinals & Runes</span>
+    <h1 id="h1" style="margin-top:18px">Buy Bitcoin from <em>the&nbsp;timeline.</em></h1>
+    <p class="lede">Any post with a Satblink link shows a <b>Buy</b> button. Pay in SOL, sign once, and the inscription or runes land in your Bitcoin taproot wallet. You don't need to bridge or fund a BTC wallet first.</p>
+    <div class="cta">
+      <a class="btn fill big" href="#try">Try a Blink</a>
+      <a class="btn big" href="#film"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Watch the 30s film</a>
+    </div>
+    <div class="kpis">
+      <div><b>1</b><span>signature, in SOL</span></div>
+      <div><b>180s</b><span>locked quote</span></div>
+      <div><b>2%</b><span>fee, 0% for stakers</span></div>
+      <div><b>0.5%</b><span>to whoever shared it</span></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" aria-hidden="true"><span class="dot">₿</span><div><span id="toastT">Inscription #71,204,118 delivered</span><small id="toastS">bc1p0xlx…k5jj0 · 0.1175 SOL</small></div></div>
+</section>
+
+<section class="band" id="film" aria-labelledby="film-h">
+  <div class="wrap">
+    <div class="sec-head reveal"><div><span class="tag">The film</span><h2 id="film-h" style="margin-top:14px">From post to Bitcoin in 30 seconds</h2><p class="lede">The whole trip: a link in a post, one SOL signature, escrow, a purchase on Bitcoin, delivery to a taproot wallet, and the person who shared it getting paid.</p></div></div>
+    <div class="tv-wrap reveal"><canvas id="tv" width="1280" height="720" role="img" aria-label="Animated film: a post with a Satblink link becomes a Buy button; the buyer signs a SOL payment; escrow holds it; Satblink buys the inscription on Bitcoin; it is delivered to the buyer's taproot wallet; the sharer earns a referral."></canvas></div>
+    <div class="tv-ctrl">
+      <button id="tvPlay" aria-label="Pause film">Pause</button>
+      <label class="sr" for="tvSeek">Seek</label><input type="range" id="tvSeek" min="0" max="30" step="0.1" value="0">
+      <span class="mono small" id="tvTime">0:00 / 0:30</span>
+    </div>
+    <div class="chapters" id="chapters" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<section class="band alt" id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <div class="sec-head reveal"><div><span class="tag">How it works</span><h2 id="how-h" style="margin-top:14px">A link that sells Bitcoin assets for SOL</h2><p class="lede">Satblink is a Solana Actions server. Wallet extensions such as Phantom and Backpack turn its links into Blinks, which are cards with buttons, right inside the post. The rest is the same proven flow OrdiLink uses: quote, escrow, buy on Bitcoin, deliver or refund.</p></div></div>
+    <div class="steps">
+      <div class="panel step reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#f7931a" stroke-width="2"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg></div><h3>Share a link</h3><p>Pick any inscription or rune for sale. Satblink makes a link with your wallet attached as the referrer. Post it anywhere.</p></div>
+      <div class="panel step reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#7ad8c8" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 15h10M7 9h6"/></svg></div><h3>It unfurls</h3><p>The reader's wallet extension shows a card: art, price in SOL, a taproot address field, and a Buy button. On mobile it opens in the wallet.</p></div>
+      <div class="panel step reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#b18cff" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div><h3>Sign once</h3><p>One SOL transfer to escrow, tagged with a unique order key. The quote is locked for 180 seconds and signed by the server.</p></div>
+      <div class="panel step reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#4fd18b" stroke-width="2"><path d="M12 3v18M8 7h6a3 3 0 010 6H8m0 0h7a3 3 0 010 6H8"/></svg></div><h3>Lands on Bitcoin</h3><p>The worker buys the item on a Bitcoin market and sends it to your taproot address. If it sold first, or the price moved, you get a full refund.</p></div>
+    </div>
+    <div class="panel flow reveal" aria-label="Architecture diagram">
+      <svg viewBox="0 0 1200 230" role="img" aria-labelledby="arch-t"><title id="arch-t">Post, wallet extension, Satblink Actions API, Solana escrow, settlement worker, Bitcoin market, buyer's taproot wallet</title>
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10z" fill="#f7931a"/></marker></defs>
+        <g font-family="IBM Plex Sans,sans-serif" font-size="15" fill="#f6f0e8" text-anchor="middle">
+          <g><rect x="10" y="30" width="150" height="64" rx="14" fill="#211b15" stroke="#382e24"/><text x="85" y="58" font-weight="600">Post</text><text x="85" y="78" fill="#b4aa9d" font-size="12.5">link + ?ref=wallet</text></g>
+          <g><rect x="215" y="30" width="160" height="64" rx="14" fill="#211b15" stroke="#382e24"/><text x="295" y="58" font-weight="600">Wallet extension</text><text x="295" y="78" fill="#b4aa9d" font-size="12.5">renders the Blink</text></g>
+          <g><rect x="430" y="30" width="170" height="64" rx="14" fill="#2a1a08" stroke="#f7931a"/><text x="515" y="58" font-weight="600">Satblink API</text><text x="515" y="78" fill="#b4aa9d" font-size="12.5">GET card · POST tx</text></g>
+          <g><rect x="655" y="30" width="160" height="64" rx="14" fill="#14201e" stroke="#7ad8c8"/><text x="735" y="58" font-weight="600">Solana escrow</text><text x="735" y="78" fill="#b4aa9d" font-size="12.5">reference + memo</text></g>
+          <g><rect x="655" y="140" width="160" height="64" rx="14" fill="#211b15" stroke="#382e24"/><text x="735" y="168" font-weight="600">Settlement worker</text><text x="735" y="188" fill="#b4aa9d" font-size="12.5">check · buy · refund</text></g>
+          <g><rect x="870" y="140" width="150" height="64" rx="14" fill="#2a1a08" stroke="#f7931a"/><text x="945" y="168" font-weight="600">Bitcoin market</text><text x="945" y="188" fill="#b4aa9d" font-size="12.5">PSBT purchase</text></g>
+          <g><rect x="1050" y="30" width="140" height="64" rx="14" fill="#12201a" stroke="#4fd18b"/><text x="1120" y="58" font-weight="600">Your taproot</text><text x="1120" y="78" fill="#b4aa9d" font-size="12.5">bc1p… wallet</text></g>
+        </g>
+        <g stroke="#f7931a" stroke-width="2" fill="none" marker-end="url(#ar)">
+          <path class="dash" d="M160 62H212"/><path class="dash" d="M375 62H427"/><path class="dash" d="M600 62H652"/><path class="dash" d="M735 94V137"/><path class="dash" d="M815 172H867"/><path class="dash" d="M1020 172H1060Q1120 172 1120 130V97"/>
+        </g>
+        <g font-family="IBM Plex Mono,monospace" font-size="11.5" fill="#b4aa9d" text-anchor="middle"><text x="401" y="118">sign 1 tx</text><text x="626" y="118">SOL</text><text x="842" y="218">sats</text><text x="1150" y="140">1 conf</text></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="try" aria-labelledby="try-h">
+  <div class="wrap">
+    <div class="sec-head reveal"><div><span class="tag">Interactive demo</span><h2 id="try-h" style="margin-top:14px">Make a Blink, then buy from it</h2><p class="lede">Choose a listing and write the post. The post preview shows what a reader sees. Paste a taproot address and press Buy to walk through every step. Prices use the same integer math as the server. This is a demo: no wallet connects and no funds move.</p></div></div>
+    <div class="builder">
+      <div class="panel reveal">
+        <div class="field"><span id="kindL" style="display:block;font-weight:600;font-size:15px;margin-bottom:6px">What are you selling?</span>
+          <div class="seg" role="group" aria-labelledby="kindL"><button type="button" data-kind="inscription" aria-pressed="true">Inscription</button><button type="button" data-kind="rune" aria-pressed="false">Rune</button></div></div>
+        <div class="field"><span id="listL" style="display:block;font-weight:600;font-size:15px;margin-bottom:6px">Listing</span><div class="listings" id="listings" role="group" aria-labelledby="listL"></div></div>
+        <div class="field" id="amtField" hidden><div class="range-row"><label for="amt">Rune amount</label><output id="amtO" for="amt"></output></div><input type="range" id="amt" min="1000" max="200000" step="1000" value="25000"></div>
+        <div class="field"><label for="postTxt">Your post</label><textarea id="postTxt" rows="3">gm. this one is going on my wall. buy it with SOL right here 👇</textarea></div>
+        <div class="field"><label for="refW">Your Solana wallet (earns 0.5% of every sale)</label><input id="refW" spellcheck="false" autocomplete="off" value="7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU"><p class="err" id="refErr" aria-live="polite"></p></div>
+        <table class="breakdown" aria-label="Price breakdown"><tbody id="bd"></tbody></table>
+        <p class="note">Rates in this demo: 1 SOL = <span id="rate">2,100,000</span> sats, Bitcoin fee 6 sat/vB × 320 vB. The server reads live rates from a price feed and mempool.</p>
+        <div class="field" style="margin-top:16px"><label for="shareUrl">Share link</label><div class="share"><input id="shareUrl" readonly><button type="button" id="copy">Copy</button></div><p class="note" id="copyMsg" aria-live="polite">Paste it into any post. Readers with Phantom, Backpack or Solflare see the Blink.</p></div>
+      </div>
+      <div class="reveal">
+        <article class="post" aria-label="Preview of the post with its Blink">
+          <div class="post-h"><span class="av"></span><div><b>you</b> <span>@you · now</span></div></div>
+          <p class="post-t" id="pText"></p>
+          <div class="blink" id="blink">
+            <img class="blink-img" id="bImg" alt="" width="600" height="600">
+            <div class="blink-b">
+              <div class="blink-src"><i></i>satblink.xyz · verified Action</div>
+              <h3 id="bTitle"></h3>
+              <p id="bDesc"></p>
+              <div id="bForm">
+                <label class="sr" for="bAmt">Amount</label>
+                <div class="row2" id="bRuneBtns" hidden></div>
+                <label class="sr" for="bBtc">Your Bitcoin taproot address</label>
+                <input id="bBtc" placeholder="Your Bitcoin taproot address (bc1p…)" spellcheck="false" autocomplete="off">
+                <button type="button" class="buy" id="bBuy">Buy</button>
+                <p class="err" id="btcErr" aria-live="polite"></p>
+                <button type="button" class="mini" id="demoAddr">Use a sample taproot address</button>
+              </div>
+              <div id="bTrack" hidden>
+                <div style="font-size:14px"><b id="trkTitle">Order</b><span class="timer" id="timer"></span></div>
+                <ol class="stepper" id="stepper" aria-live="polite"></ol>
+                <button type="button" class="mini" id="again" style="margin-top:12px" hidden>Buy another</button>
+              </div>
+            </div>
+          </div>
+        </article>
+        <div class="panel" style="margin-top:16px">
+          <div class="tabs" role="tablist" aria-label="Under the hood"><button role="tab" aria-selected="true" aria-controls="codeBox" data-tab="get">GET response</button><button role="tab" aria-selected="false" aria-controls="codeBox" data-tab="post">POST response</button><button role="tab" aria-selected="false" aria-controls="codeBox" data-tab="tests">Server tests</button></div>
+          <pre class="code" id="codeBox" role="tabpanel" tabindex="0"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="wallet" id="wallet" hidden role="dialog" aria-modal="true" aria-labelledby="w-h">
+  <div class="card">
+    <h3 id="w-h">Approve transaction</h3>
+    <p class="small" style="color:#9a9aa8;margin:0">satblink.xyz wants you to sign:</p>
+    <dl id="wDl"></dl>
+    <div class="acts"><button type="button" id="wNo">Reject</button><button type="button" class="approve" id="wYes">Approve</button></div>
+  </div>
+</div>
+
+<section class="band alt" id="refer" aria-labelledby="ref-h">
+  <div class="wrap">
+    <div class="sec-head reveal"><div><span class="tag">Built to spread</span><h2 id="ref-h" style="margin-top:14px">Every share is a storefront</h2><p class="lede">Each link carries the sharer's wallet. When someone buys through it, the sharer earns 0.5% of the order, paid from Satblink's fee, so the buyer pays nothing extra. Collectors become distributors and creators get paid for their reach.</p></div></div>
+    <div class="two">
+      <div class="panel reveal"><canvas id="net" width="800" height="600" aria-label="Animation: one post is reshared and each reshare brings in sales that pay referral fees" role="img"></canvas></div>
+      <div class="panel reveal">
+        <h3>What could your posts earn?</h3>
+        <div class="field"><div class="range-row"><label for="rPosts">Posts with a link per week</label><output id="oPosts"></output></div><input type="range" id="rPosts" min="1" max="40" value="5"></div>
+        <div class="field"><div class="range-row"><label for="rViews">Views per post</label><output id="oViews"></output></div><input type="range" id="rViews" min="500" max="200000" step="500" value="12000"></div>
+        <div class="field"><div class="range-row"><label for="rConv">Viewers who buy</label><output id="oConv"></output></div><input type="range" id="rConv" min="0.01" max="1" step="0.01" value="0.08"></div>
+        <div class="field"><div class="range-row"><label for="rSize">Average order (SOL)</label><output id="oSize"></output></div><input type="range" id="rSize" min="0.05" max="5" step="0.05" value="0.4"></div>
+        <div class="out"><div><b id="oWeek">–</b><span>referral SOL per week</span></div><div><b id="oVol">–</b><span>SOL of volume you drove</span></div></div>
+        <p class="note">An illustration based on your inputs, not a forecast. $BLINK stakers earn 0.75% instead of 0.5%.</p>
+        <h3 style="margin-top:22px">Top sharers this week <span class="small">(sample data)</span></h3>
+        <ol class="board" id="board"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="token" aria-labelledby="tok-h">
+  <div class="wrap">
+    <div class="sec-head reveal"><div><span class="tag">$BLINK</span><h2 id="tok-h" style="margin-top:14px">A token tied to the fee flow</h2><p class="lede">Satblink earns 2% on every order. $BLINK changes who pays that fee, who earns from it, and what it buys back. Everything below is planned for after mainnet launch.</p></div></div>
+    <div class="utils">
+      <div class="panel util reveal"><h3><span>01</span>Lower fees</h3><p>Stake 10,000 $BLINK to pay 1%. Stake 100,000 to pay 0%. The discount applies automatically when your wallet buys from a Blink.</p></div>
+      <div class="panel util reveal"><h3><span>02</span>Bigger referrals</h3><p>Stakers earn 0.75% on sales through their links instead of 0.5%. People who share a lot earn back what they staked.</p></div>
+      <div class="panel util reveal"><h3><span>03</span>Featured Blinks</h3><p>Burn $BLINK to put a listing on the Trending board and the daily "Blink of the day" post for 24 hours.</p></div>
+      <div class="panel util reveal"><h3><span>04</span>Fee buybacks</h3><p>25% of platform fees buy $BLINK on the open market every week. Every buyback transaction is public.</p></div>
+      <div class="panel util reveal"><h3><span>05</span>Listing votes</h3><p>Stakers vote on which collections and runes get verified badges and which markets the worker buys from.</p></div>
+    </div>
+    <div class="two" style="margin-top:22px">
+      <div class="panel reveal">
+        <h3>Your fee tier</h3>
+        <div class="field"><div class="range-row"><label for="stake">$BLINK staked</label><output id="oStake"></output></div><input type="range" id="stake" min="0" max="150000" step="1000" value="12000"></div>
+        <div class="field"><div class="range-row"><label for="mvol">Your monthly buys (SOL)</label><output id="oMvol"></output></div><input type="range" id="mvol" min="1" max="500" value="40"></div>
+        <div class="tiers" id="tiers"><div data-t="0"><b>2%</b><span>No stake</span></div><div data-t="1"><b>1%</b><span>10k staked</span></div><div data-t="2"><b>0%</b><span>100k staked</span></div></div>
+        <p style="margin:0">You save <b class="or" id="save">–</b> SOL a month in fees.</p>
+      </div>
+      <div class="panel reveal">
+        <h3>Where the 2% fee goes</h3>
+        <div class="split" aria-hidden="true"><i style="width:25%;background:var(--or)"></i><i style="width:25%;background:var(--sol)"></i><i style="width:25%;background:var(--vio)"></i><i style="width:25%;background:#6c6258"></i></div>
+        <div class="legend"><span style="--c:var(--or)">25% referrers</span><span style="--c:var(--sol)">25% $BLINK buyback</span><span style="--c:var(--vio)">25% refund & reserve fund</span><span style="--c:#6c6258">25% operations</span></div>
+        <p class="note">With a referrer, 0.5% of the order goes to them. That is 25% of the 2% fee. Without one, that share goes to the reserve fund. The Bitcoin network fee is charged at cost.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="trust" aria-labelledby="trust-h">
+  <div class="wrap">
+    <div class="sec-head reveal"><div><span class="tag">Custody, honestly</span><h2 id="trust-h" style="margin-top:14px">We hold your funds for minutes. Here's how that's kept safe.</h2><p class="lede">Bitcoin and Solana can't swap atomically, so for a short window Satblink holds the buyer's SOL and then the Bitcoin asset, the same way OrdiLink does. That makes this a custody business, and it's designed as one.</p></div></div>
+    <div class="trust">
+      <div class="panel reveal"><h3>Escrow with a way out</h3><p>Payments go to an escrow program. If an order isn't settled in 2 hours, the buyer can claim a refund themselves, without asking us.</p></div>
+      <div class="panel reveal"><h3>Refund by default</h3><p>The item sold first, the price moved past the quote, the payment arrived late or short, or the buy failed: every one of these refunds the full amount automatically.</p></div>
+      <div class="panel reveal"><h3>Public reserves</h3><p>The escrow, hot-wallet and reserve addresses are published. Anyone can check balances against open orders at any time.</p></div>
+      <div class="panel reveal"><h3>Limits at launch</h3><p>A cap per order and per day, low hot-wallet balances, and sanctions screening of both the Solana payer and the Bitcoin address.</p></div>
+      <div class="panel reveal"><h3>Legal work first</h3><p>Holding customer value and exchanging crypto for crypto can count as money transmission in the US or as a CASP under MiCA in the EU. Mainnet waits for counsel, licences or partners, and terms.</p></div>
+      <div class="panel reveal"><h3>What's built today</h3>
+        <div class="status">
+          <div><i class="st-ok">done</i>Actions server: GET card, POST tx, chained "completed" card</div>
+          <div><i class="st-ok">done</i>Quote engine, signed quotes, taproot checks, settlement worker</div>
+          <div><i class="st-ok">done</i>14 automated tests, all passing</div>
+          <div><i class="st-mock">mock</i>Bitcoin market adapter and price feeds</div>
+          <div><i class="st-todo">next</i>Anchor escrow program, audit, registry, licences</div>
+        </div>
+      </div>
+    </div>
+    <h3 style="margin-top:44px" class="reveal">Road to launch</h3>
+    <div class="road">
+      <div class="panel now reveal"><span class="tag g">Now</span><h3 style="margin-top:10px">Core</h3><ul><li>Actions API</li><li>Quote + worker</li><li>Test suite</li></ul></div>
+      <div class="panel reveal"><span class="tag">Phase 1</span><h3 style="margin-top:10px">Devnet</h3><ul><li>Real market adapter</li><li>Pyth + mempool feeds</li><li>Order tracker page</li></ul></div>
+      <div class="panel reveal"><span class="tag">Phase 2</span><h3 style="margin-top:10px">Escrow</h3><ul><li>Anchor program</li><li>Buyer self-refund</li><li>External audit</li></ul></div>
+      <div class="panel reveal"><span class="tag">Phase 3</span><h3 style="margin-top:10px">Mainnet</h3><ul><li>Blinks registry listing</li><li>Order caps</li><li>Public reserves</li></ul></div>
+      <div class="panel reveal"><span class="tag">Phase 4</span><h3 style="margin-top:10px">Grow</h3><ul><li>$BLINK + staking</li><li>Referral payouts</li><li>Creator dashboard</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="faq" aria-labelledby="faq-h">
+  <div class="wrap faq">
+    <h2 id="faq-h" class="reveal">Questions</h2>
+    <details><summary>Do I need a Bitcoin wallet?</summary><p>Only to receive. Paste a taproot address (it starts with bc1p) from an ordinals-aware wallet such as Xverse, UniSat, Magic Eden or Leather. You don't need any BTC in it.</p></details>
+    <details><summary>Why don't I see the Buy button in a post?</summary><p>Blinks show up when a supported wallet extension (Phantom, Backpack, Solflare) has them turned on, and only for domains listed in the Blinks registry. Without one, the link opens a page where you can buy instead.</p></details>
+    <details><summary>What if the price moves or someone else buys it first?</summary><p>Your quote is fixed for 180 seconds. If the item is gone or costs more by the time we buy, you get all your SOL back.</p></details>
+    <details><summary>What does it cost?</summary><p>The listing price, a 2% Satblink fee (lower if you stake $BLINK), the Bitcoin network fee at cost, and a Solana fee of a fraction of a cent. You see the total before you sign.</p></details>
+    <details><summary>How long does delivery take?</summary><p>Usually one Bitcoin block after the purchase is broadcast, which is about 10 minutes on average and sometimes longer.</p></details>
+    <details><summary>Is this custodial?</summary><p>Yes, for a short window. Your SOL sits in escrow until the purchase settles, and the asset passes through our wallet on its way to you. The Custody section explains the safeguards.</p></details>
+    <details><summary>Can I list my own inscription or rune?</summary><p>At launch Satblink buys from existing Bitcoin marketplace listings, so list it there and share its Satblink link. Direct seller listings come later.</p></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b style="color:var(--ink)">Satblink</b> is a concept with a working server prototype. This page is a demo: no wallet connects and no funds move. Listings, names and numbers are samples. Nothing here is financial advice.</p>
+    <p style="margin-top:20px;color:var(--ink);font-weight:600">Sources</p>
+    <ol>
+      <li>Solana Actions and Blinks specification: solana.com/docs/advanced/actions</li>
+      <li>Dialect Blinks docs and registry: docs.dialect.to</li>
+      <li>Solana Pay transaction request and reference keys: docs.solanapay.com</li>
+      <li>BIP-350, bech32m for taproot addresses: github.com/bitcoin/bips</li>
+      <li>Ordinal Theory handbook and Runes: docs.ordinals.com</li>
+      <li>OrdiLink documentation (escrow, quote and refund flow): ordilink.trade</li>
+      <li>EU Markets in Crypto-Assets Regulation (MiCA), CASP rules</li>
+      <li>US FinCEN guidance on convertible virtual currency (FIN-2019-G001)</li>
+    </ol>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
